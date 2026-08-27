@@ -1,8 +1,12 @@
 import os 
 from google import genai 
-from dotenv import load_dotenv
 
-load_dotenv()
+# Load values from a .env file when python-dotenv is installed. Environment
+# variables still work without the optional dependency.
+try:
+    importlib.import_module("dotenv").load_dotenv()
+except ImportError:
+    pass
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
