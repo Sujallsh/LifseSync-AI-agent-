@@ -41,6 +41,11 @@ class LifeSyncTests(unittest.TestCase):
 
     def test_chat_and_history_are_scoped_to_the_signed_in_user(self):
         self.assertEqual(self.http.get("/").status_code, 200)
+        workspace = self.http.get("/workspace/")
+        self.assertEqual(workspace.status_code, 200)
+        self.assertIn("Make a plan.", workspace.text)
+        self.assertEqual(self.http.get("/workspace/app.js").status_code, 200)
+        self.assertEqual(self.http.get("/workspace/styles.css").status_code, 200)
         self.assertEqual(self.http.get("/api/chat/history").status_code, 401)
         first = self.signup("first@example.com")
         second = self.signup("second@example.com")
@@ -93,3 +98,38 @@ class LifeSyncTests(unittest.TestCase):
         result = self.http.post(path, headers=headers, json={"goal": "Pack lunch"})
         self.assertEqual(result.json(), {"detail": "Planning is temporarily unavailable."})
         self.assertEqual(result.status_code, 503)
+
+    def test_calendar_planning_uses_mcp_and_limits_access_to_owner(self):
+        owner = self.signup("owner@example.com")
+        other = self.signup("other@example.com")
+        owner_id = self.http.get("/api/auth/verify", headers=owner).json()["id"]
+        path = "/api/chat/calendar-plan"
+        payload = {
+            "goal": "Practice interview questions",
+            "window": {"start": "2030-06-10T09:00:00+08:00", "end": "2030-06-10T13:00:00+08:00"},
+            "session_minutes": 60,
+            "session_count": 2,
+        }
+        self.gemini.models.generate_content.return_value = SimpleNamespace(
+            text='{"needs_clarification":false,"title":"Practice interviews"}'
+        )
+        with patch.dict(os.environ, {"CALENDAR_MODE": "demo", "CALENDAR_OWNER_USER_ID": str(owner_id)}):
+            self.assertEqual(self.http.post(path, headers=other, json=payload).status_code, 403)
+            self.assertEqual(self.http.post(path, json=payload).status_code, 401)
+            result = self.http.post(path, headers=owner, json=payload)
+            self.assertEqual(result.status_code, 200, result.text)
+            schedule = result.json()["scheduled_sessions"]
+            self.assertEqual([item["start"] for item in schedule], [
+                "2030-06-10T09:00:00+08:00",
+                "2030-06-10T11:00:00+08:00",
+            ])
+            self.assertEqual(result.json()["unplaced_sessions"], 0)
+            self.assertEqual(result.json()["plan"]["title"], "Practice interviews")
+            self.assertNotIn("2030-06-10", self.gemini.models.generate_content.call_args.kwargs["contents"])
+
+            self.gemini.reset_mock()
+            result = self.http.post(path, headers=owner, json={**payload, "session_count": 4})
+            self.assertEqual(result.status_code, 200, result.text)
+            self.assertEqual(result.json()["unplaced_sessions"], 1)
+            self.assertIsNone(result.json()["plan"])
+            self.gemini.models.generate_content.assert_not_called()

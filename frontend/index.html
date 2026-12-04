@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171331">
+  <meta name="description" content="LifeSync turns goals into practical plans and fits sessions around your calendar.">
+  <title>LifeSync · Planning studio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 1.8c.7 6.1 4.1 9.5 10.2 10.2C16.1 12.7 12.7 16.1 12 22.2 11.3 16.1 7.9 12.7 1.8 12 7.9 11.3 11.3 7.9 12 1.8Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 5h2m4 0h2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8 8 8 0 0 1-3.7-.9L4 20l1.4-4.3a8 8 0 1 1 14.6-4.2Z"/><path d="M8.5 11.5h7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m3-5h5m-5-5h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="LifeSync home">
+        <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+        <span>LifeSync<small>Planning studio</small></span>
+      </a>
+      <nav class="nav" aria-label="Workspace">
+        <button class="nav-item" type="button" data-view="planner" aria-current="page"><svg class="icon"><use href="#i-plan"/></svg> Planner</button>
+        <button class="nav-item" type="button" data-view="calendar"><svg class="icon"><use href="#i-calendar"/></svg> Calendar</button>
+        <button class="nav-item" type="button" data-view="chat"><svg class="icon"><use href="#i-chat"/></svg> Chat</button>
+      </nav>
+      <div class="sidebar-foot"><span class="side-label">LIFESYNC STUDIO</span><span>Make time for what matters.</span></div>
+    </aside>
+    <main class="page">
+      <header class="topbar">
+        <div class="breadcrumb"><svg class="icon"><use href="#i-layout"/></svg><span>Workspace</span><span class="slash">/</span><strong id="current-view">Planner</strong></div>
+        <div class="account"><span class="badge" id="mode-label">Demo mode</span><button class="button secondary" id="account-button" type="button">Sign in</button></div>
+      </header>
+      <div class="content">
+        <section id="planner-view" class="view" aria-labelledby="planner-title">
+          <header class="hero">
+            <div class="hero-copy"><p class="eyebrow"><svg class="icon"><use href="#i-logo"/></svg> YOUR AI PLANNING STUDIO</p>
+              <h1 id="planner-title">Make a plan.<br> Make it happen.</h1>
+              <p>Turn an everyday goal into clear steps, a realistic timeline, and a place to start.</p>
+            </div>
+            <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><span class="star star-a">✦</span><span class="star star-b">✦</span><span class="star star-c">✦</span><div class="glass-card"><svg class="icon"><use href="#i-logo"/></svg><i></i><i></i><i></i></div></div>
+          </header>
+          <div class="dashboard-grid">
+            <section class="panel composer">
+              <div class="panel-heading"><span class="panel-icon"><svg class="icon"><use href="#i-logo"/></svg></span><div><h2>New plan</h2><p>Start with what you want to accomplish.</p></div></div>
+              <form id="plan-form">
+                <label for="goal">Your goal</label>
+                <textarea id="goal" rows="4" maxlength="4000" required placeholder="e.g. Prepare for a software engineering interview this weekend"></textarea>
+                <p id="plan-error" class="feedback" role="status"></p>
+                <div class="examples"><span class="field-caption">Try an example</span><div id="example-buttons" class="chips"></div></div>
+                <button class="button primary" type="submit"><svg class="icon"><use href="#i-logo"/></svg> Generate plan</button>
+              </form>
+            </section>
+            <aside class="panel calendar-callout">
+              <div class="panel-heading compact"><span class="panel-icon mint"><svg class="icon"><use href="#i-calendar"/></svg></span><div><h2>Calendar planning</h2><p>Find room for focused work.</p></div></div>
+              <div class="calendar-peek" aria-hidden="true"><div class="peek-time">09:00</div><div class="peek-slot free"><span></span> Available</div><div class="peek-time">10:00</div><div class="peek-slot busy"><span></span> Busy</div><div class="peek-time">11:00</div><div class="peek-slot free"><span></span> Available</div></div>
+              <button class="button secondary wide" type="button" data-view="calendar">Explore calendar</button>
+            </aside>
+          </div>
+          <div id="plan-result" class="result" aria-live="polite"></div>
+        </section>
+        <section id="calendar-view" class="view" aria-labelledby="calendar-title" hidden>
+          <header class="view-heading"><span class="panel-icon mint"><svg class="icon"><use href="#i-calendar"/></svg></span><h1 id="calendar-title">Calendar planning</h1><p>Find time for your goal around existing events. LifeSync suggests sessions and leaves your calendar unchanged.</p></header>
+          <section class="panel form-panel">
+            <h2>Plan focused sessions</h2>
+            <p id="calendar-description">Preview the scheduling flow with a sample calendar.</p>
+            <form id="calendar-form">
+              <label for="calendar-goal">Your goal</label><input id="calendar-goal" required maxlength="4000" value="Practice interview questions">
+              <div class="form-grid"><div><label for="window-start">Window starts</label><input id="window-start" type="datetime-local" required></div><div><label for="window-end">Window ends</label><input id="window-end" type="datetime-local" required></div><div><label for="session-minutes">Minutes per session</label><input id="session-minutes" type="number" min="15" max="240" value="60" required></div><div><label for="session-count">Sessions</label><input id="session-count" type="number" min="1" max="12" value="2" required></div></div>
+              <p class="field-caption" id="timezone-caption"></p>
+              <p id="calendar-error" class="feedback" role="status"></p>
+              <button class="button primary" type="submit"><svg class="icon"><use href="#i-calendar"/></svg> Find sessions</button>
+            </form>
+          </section>
+          <div id="calendar-result" class="result" aria-live="polite"></div>
+        </section>
+        <section id="chat-view" class="view" aria-labelledby="chat-title" hidden>
+          <header class="view-heading"><span class="panel-icon"><svg class="icon"><use href="#i-chat"/></svg></span><h1 id="chat-title">Chat</h1><p>Ask for ideas, work through a decision, or get help taking the next step.</p></header>
+          <section class="panel form-panel"><div id="chat-history" class="chat-history" aria-live="polite"></div>
+            <form id="chat-form"><label for="message">Your message</label><textarea id="message" maxlength="4000" rows="3" required placeholder="What can LifeSync help with?"></textarea><p id="chat-error" class="feedback" role="status"></p><button class="button primary" type="submit">Send message</button></form>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="auth-dialog">
+    <form id="auth-form">
+      <div class="dialog-heading"><h2 id="auth-title">Sign in to LifeSync</h2><button class="icon-button" id="close-auth" type="button" aria-label="Close sign-in dialog"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <p>Use your LifeSync account to generate live plans and chat.</p>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <p id="auth-error" class="feedback" role="status"></p>
+      <button class="button primary wide" id="auth-submit" type="submit">Sign in</button>
+      <button class="text-button" id="auth-toggle" type="button">Create an account</button>
+    </form>
+  </dialog>
+</body>
+</html>

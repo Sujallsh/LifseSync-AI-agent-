@@ -1,6 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Optional
-from pydantic import BaseModel, EmailStr, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, StringConstraints,
+    field_validator, model_validator,
+)
 
 PromptText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 
@@ -87,3 +90,37 @@ class PlanResponse(BaseModel):
     shopping_list: list[str] = Field(default_factory=list)
     total_minutes: Optional[int] = None
     tips: list[str] = Field(default_factory=list)
+
+
+class CalendarWindow(BaseModel):
+    start: AwareDatetime
+    end: AwareDatetime
+
+    @model_validator(mode="after")
+    def validate_order(self):
+        if self.end <= self.start:
+            raise ValueError("End must be after start.")
+        return self
+
+
+class CalendarAvailability(BaseModel):
+    busy: list[CalendarWindow]
+
+
+class CalendarPlanRequest(PlanRequest):
+    window: CalendarWindow
+    session_minutes: int = Field(default=60, ge=15, le=240)
+    session_count: int = Field(default=1, ge=1, le=12)
+
+    @field_validator("window")
+    @classmethod
+    def validate_window(cls, window: CalendarWindow) -> CalendarWindow:
+        if window.end - window.start > timedelta(days=7):
+            raise ValueError("The planning window may span at most seven days.")
+        return window
+
+
+class CalendarPlanResponse(BaseModel):
+    scheduled_sessions: list[CalendarWindow]
+    unplaced_sessions: int
+    plan: PlanResponse | None = None

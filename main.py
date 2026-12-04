@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.routers import auth, chat
 from app.database import Base, engine
@@ -36,6 +38,11 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(chat.router)
+app.mount(
+    "/workspace",
+    StaticFiles(directory=Path(__file__).resolve().parent / "frontend", html=True),
+    name="workspace",
+)
 
 @app.get("/")
 def root():

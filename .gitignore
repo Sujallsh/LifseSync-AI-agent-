@@ -6,3 +6,4 @@ __pycache__/
 *.db-*
 .vscode/
 .tmp_homework2_render/
+.calendar/
