@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
 from app.db_models import User
@@ -21,7 +22,11 @@ def signup(user_data: UserCreate, db: Session = Depends(get_db)):
         name=user_data.name
     )
     db.add(new_user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Email is already registered.") from error
     db.refresh(new_user)
 
     access_token = create_access_token(data={"sub": str(new_user.id)})
@@ -30,7 +35,9 @@ def signup(user_data: UserCreate, db: Session = Depends(get_db)):
 @router.post("/login", response_model=Token)
 def login(credentials: UserLogin, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == credentials.email).first()
-    if not user or not verify_password(credentials.password, user.password_hash):
+    password = credentials.password
+    valid_password = "\x00" not in password and len(password.encode("utf-8")) <= 72
+    if not user or not valid_password or not verify_password(password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",

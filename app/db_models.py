@@ -1,7 +1,7 @@
-from datetime import datatime , timezone 
-from sqlalchemy import Column , Integer , String , Text , DateTime , ForeignKey
-from  sqlalchemy.orm import relationship 
-from app.database import Base 
+from datetime import datetime, timezone
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
+from sqlalchemy.orm import relationship
+from app.database import Base
 
 class User(Base):
     __tablename__ = "users"
